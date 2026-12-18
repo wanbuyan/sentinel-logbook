@@ -1,0 +1,8 @@
+# 复制为同一目录的「采集配置.txt」后按需调整，重启本机服务生效。
+# 默认仅在本机提供资料站，端口被占用时会另选空闲端口。
+SITE_BIND=127.0.0.1
+SITE_PORT=8081
+
+# 仅在隔离的 VMware NAT 实验环境使用 SITE_BIND=VMnet8。
+# 指定 Nginx combined 日志后，内置资料站会关闭。
+# WEB_LOG=C:\nginx\logs\access.log

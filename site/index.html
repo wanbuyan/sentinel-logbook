@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>课程资料站</title>
+    <link rel="stylesheet" href="/portal.css" />
+    <script defer src="/portal.js"></script>
+  </head>
+  <body>
+    <header
+      ><div class="wrap topline">
+        <a class="brand" href="/"><span data-icon="library"></span>课程资料站</a>
+        <nav
+          ><button id="all" aria-pressed="true">全部资料</button
+          ><button id="mine" aria-pressed="false">我的收藏</button></nav
+        >
+        <div id="account"
+          ><button id="login">登录</button><button class="primary" id="register">注册</button></div
+        >
+      </div></header
+    >
+    <main class="wrap">
+      <section class="intro">
+        <h1 id="heading">网络安全课程资料</h1>
+        <form id="search" role="search"
+          ><span data-icon="search"></span
+          ><input
+            type="search"
+            id="word"
+            placeholder="搜索标题、正文或关键词"
+            aria-label="搜索资料"
+            maxlength="120"
+          /><button class="primary">搜索</button></form
+        >
+      </section>
+      <div class="work">
+        <aside>
+          <h2>课程分类</h2>
+          <div id="topics"></div>
+          <h2>资料类型</h2>
+          <div id="formats"></div>
+        </aside>
+        <section class="results" aria-label="资料列表">
+          <div class="summary"
+            ><strong id="total" aria-live="polite">正在读取资料…</strong>
+            <label class="sort"
+              ><span data-icon="sort"></span
+              ><select id="sort" aria-label="排序方式"
+                ><option value="id">课程顺序</option
+                ><option value="title">标题排序</option></select
+              ></label
+            ></div
+          >
+          <div id="list"></div> </section
+      ></div>
+    </main>
+    <footer class="wrap"><a href="/archive/old.html">查看旧版地址（已下线）</a></footer>
+    <dialog id="auth" aria-labelledby="authTitle">
+      <button class="close" aria-label="关闭" data-icon="close"></button>
+      <h2 id="authTitle">登录</h2>
+      <p id="hint" hidden>请使用练习专用的账号和密码。本站使用明文 HTTP 连接，请勿复用个人密码。</p>
+      <form id="signin">
+        <label
+          >账号<input
+            name="name"
+            required
+            autocomplete="username"
+            minlength="2"
+            maxlength="24"
+            placeholder="2 至 24 个字符"
+        /></label>
+        <label
+          >密码<input
+            type="password"
+            name="password"
+            required
+            minlength="10"
+            maxlength="128"
+            autocomplete="current-password"
+            placeholder="至少 10 个字符"
+        /></label>
+        <label id="repeat"
+          >确认密码<input
+            type="password"
+            name="confirm"
+            autocomplete="new-password"
+            maxlength="128"
+            placeholder="再次输入密码"
+        /></label>
+        <p class="error" id="error" role="alert"></p>
+        <button class="primary" id="submit">登录</button></form
+      >
+      <button id="switchType">注册新账号</button>
+    </dialog>
+    <dialog id="reader" aria-labelledby="bookTitle">
+      <button class="close" aria-label="关闭" data-icon="close"></button>
+      <div class="meta" id="meta"></div><h2 id="bookTitle"></h2><article id="article"></article>
+      <div id="actions"></div
+    ></dialog>
+    <div role="status" id="notice" hidden></div> </body
+></html>

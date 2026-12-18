@@ -1,0 +1,2139 @@
+<!doctype html>
+<html lang="zh-CN"
+  ><head
+    ><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title
+      >哨兵</title
+    >
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090e16;
+        --panel: #111925;
+        --stroke: #243140;
+        --mint: #44e4c4;
+        --sky: #849bff;
+        --red: #ff747f;
+        --gold: #ffbc62;
+        --sub: #9baac0;
+        --text: #edf3fb;
+        --left: 214px;
+        --gap: 18px;
+        --mono: "Cascadia Mono", Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.5 "Segoe UI",
+          "Noto Sans SC",
+          "Microsoft YaHei",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        outline-offset: 3px;
+      }
+      button {
+        cursor: pointer;
+        background: none;
+        padding: 0;
+        border: 0;
+        line-height: 1.4;
+        transition:
+          background 0.15s,
+          color 0.15s,
+          transform 0.15s;
+      }
+      button:hover {
+        color: var(--mint);
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+      svg {
+        display: block;
+        overflow: visible;
+      }
+      i {
+        font-style: normal;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 650;
+        letter-spacing: 0.5px;
+      }
+      h2 {
+        font-size: 17px;
+        line-height: 26px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+      }
+      h3 {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      small {
+        font-size: 12px;
+        color: var(--sub);
+      }
+      a {
+        color: var(--mint);
+      }
+      .flex,
+      .btn,
+      .nav,
+      .icbtn,
+      .row,
+      .panelhead,
+      .khead,
+      .action,
+      .choice,
+      .status,
+      .mark,
+      .smalllink,
+      .label {
+        display: flex;
+        align-items: center;
+      }
+      .row,
+      .panelhead {
+        justify-content: space-between;
+      }
+      .flex {
+        gap: 10px;
+      }
+      .muted {
+        color: var(--sub);
+      }
+      .dot {
+        display: inline-block;
+        background: currentColor;
+        border-radius: 50%;
+        width: 7px;
+        height: 7px;
+        flex: none;
+      }
+      .pulse {
+        color: var(--mint);
+        box-shadow:
+          0 0 0 4px #41e7b714,
+          0 0 10px #41e7b73d;
+      }
+      .icon {
+        flex: none;
+      }
+      .icbtn {
+        justify-content: center;
+        color: #adbbce;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+      }
+      .icbtn:hover,
+      .btn:hover {
+        background: #1e2a39;
+      }
+      .btn {
+        gap: 9px;
+        font-size: 13px;
+        font-weight: 500;
+        justify-content: center;
+        white-space: nowrap;
+        border-radius: 8px;
+        padding: 0 14px;
+        height: 37px;
+        box-shadow: 0 1px 2px #0002;
+        background: #121c2a;
+        border: 1px solid #2a384a;
+        color: #d9e3f0;
+      }
+      .btn.primary {
+        background: var(--mint);
+        border-color: transparent;
+        color: #062725;
+        font-weight: 600;
+      }
+      .btn.primary:hover {
+        background: #75f4d9;
+        box-shadow: 0 0 15px #44e4c418;
+      }
+      .btn.sq {
+        width: 37px;
+        padding: 0;
+      }
+      .action {
+        gap: 10px;
+      }
+      aside {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 6;
+        width: var(--left);
+        background: #0d141f;
+        border-right: 1px solid #202a39;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: transform 0.2s;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0 23px;
+        height: 84px;
+        flex: none;
+        cursor: pointer;
+      }
+      .brand strong {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+      .brand > div {
+        display: flex;
+        align-items: center;
+      }
+      nav {
+        padding: 0 14px;
+        overflow: auto;
+        min-height: 0;
+        z-index: 1;
+      }
+      .sect {
+        color: #8392aa;
+        font-size: 12px;
+        padding: 20px 14px 12px;
+        font-weight: 500;
+        letter-spacing: 1px;
+      }
+      .nav {
+        height: 46px;
+        width: 100%;
+        color: #aebbd0;
+        font-size: 14px;
+        gap: 13px;
+        border-radius: 8px;
+        padding: 0 14px;
+        margin-bottom: 5px;
+        position: relative;
+        font-weight: 500;
+      }
+      .nav:hover {
+        background: #172332;
+      }
+      .nav.sel {
+        color: var(--mint);
+        background: linear-gradient(95deg, #123734, #102b2c);
+        font-weight: 600;
+      }
+      .nav.sel:after {
+        content: "";
+        position: absolute;
+        left: 0;
+        width: 3px;
+        height: 22px;
+        border-radius: 0 5px 5px 0;
+        background: var(--mint);
+      }
+      .bubble {
+        margin-left: auto;
+        color: #ff8994;
+        font: 600 12px/21px "Segoe UI";
+        background: #412530;
+        border-radius: 6px;
+        padding: 0 7px;
+      }
+      .navblock {
+        margin: 20px 9px 2px;
+        height: 1px;
+        background: #1f2b39;
+      }
+      .sidefoot {
+        margin-top: auto;
+        position: relative;
+        padding: 0 20px 25px;
+      }
+      .terrain {
+        overflow: hidden;
+        height: 178px;
+        width: 100%;
+        mask-image: linear-gradient(transparent, #000 40%, #000 64%, transparent);
+        position: absolute;
+        bottom: 97px;
+        left: 0;
+        z-index: -1;
+      }
+      .snode {
+        background: #0f1c28;
+        border-radius: 11px;
+        border: 1px solid #263745;
+        padding: 14px 14px 13px;
+        font-size: 13px;
+      }
+      .snode small {
+        display: block;
+        margin-top: 7px;
+        color: #9fafc2;
+        font-size: 12px;
+      }
+      .snode .icon {
+        color: var(--mint);
+      }
+      .shell {
+        margin-left: var(--left);
+        transition: margin-left 0.2s;
+      }
+      .header {
+        background: #0d141f;
+        height: 64px;
+        border-bottom: 1px solid #202a39;
+        padding: 0 28px 0 23px;
+        position: relative;
+        z-index: 2;
+      }
+      .header .flex {
+        gap: 14px;
+      }
+      .crumb {
+        color: #96a6bd;
+        font-size: 13px;
+      }
+      .crumb i {
+        color: #dae3f2;
+      }
+      .sep {
+        height: 20px;
+        width: 1px;
+        background: #293443;
+        margin: 0 4px;
+      }
+      .header .tools {
+        gap: 12px;
+      }
+      .tools .flex {
+        gap: 9px;
+      }
+      .who {
+        font-weight: 500;
+        color: #dbe6f4;
+        padding-left: 4px;
+        font-size: 14px;
+      }
+      .avatar {
+        width: 33px;
+        height: 33px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: #77edd6;
+        background: linear-gradient(150deg, #1b5356, #1a374b);
+        border: 1px solid #326262;
+        font-size: 16px;
+        font-weight: 650;
+      }
+      .bell {
+        position: relative;
+      }
+      .bell:after {
+        content: "";
+        position: absolute;
+        right: 6px;
+        top: 6px;
+        width: 6px;
+        height: 6px;
+        background: #ff737f;
+        border: 2px solid #0d141f;
+        border-radius: 50%;
+      }
+      .live {
+        color: #a9bace;
+        font-size: 13px;
+        margin-right: 5px;
+      }
+      .live .dot {
+        margin-right: 1px;
+      }
+      main {
+        padding: 24px 28px;
+        max-width: 1750px;
+        margin: auto;
+      }
+      .bar {
+        height: 44px;
+        margin-bottom: 20px;
+      }
+      .bar .flex {
+        gap: 16px;
+      }
+      .asof {
+        font-size: 12px;
+        color: #95a6bc;
+        padding-top: 7px;
+      }
+      .drop {
+        position: relative;
+      }
+      .drop select {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .drop:focus-within {
+        border-color: var(--mint);
+      }
+      select option {
+        background: var(--panel);
+      }
+      .kpis,
+      .panels {
+        display: grid;
+        gap: var(--gap);
+      }
+      .kpis {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .panels {
+        margin-top: var(--gap);
+        grid-template-columns: minmax(0, 1.95fr) minmax(392px, 1fr);
+      }
+      .box {
+        position: relative;
+        border: 1px solid var(--stroke);
+        border-radius: 14px;
+        background: var(--panel);
+        box-shadow: 0 3px 8px #0000000c;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .kpi {
+        height: 144px;
+        padding: 18px 21px;
+        text-align: left;
+        display: block;
+        color: inherit;
+        background: linear-gradient(117deg, #141e2c, #111925 78%);
+      }
+      button.box:hover {
+        border-color: #405264;
+        color: var(--text);
+      }
+      .khead {
+        font-size: 14px;
+        font-weight: 500;
+        color: #c5d0e0;
+        gap: 10px;
+      }
+      .kico {
+        display: grid;
+        place-items: center;
+        width: 29px;
+        height: 29px;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--c) 12%, transparent);
+        color: var(--c);
+      }
+      .knum {
+        font-weight: 600;
+        font-size: 35px;
+        line-height: 45px;
+        letter-spacing: -0.7px;
+        margin-top: 5px;
+        position: relative;
+        color: #f4f8ff;
+        z-index: 1;
+      }
+      .delta {
+        display: flex;
+        gap: 9px;
+        font-size: 12px;
+        align-items: center;
+        color: #94a4bb;
+        margin-top: 5px;
+      }
+      .delta span {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .spark {
+        position: absolute;
+        bottom: 23px;
+        right: 19px;
+        width: 36%;
+        max-width: 140px;
+        height: 49px;
+      }
+      .trend,
+      .types {
+        height: 314px;
+        display: flex;
+        flex-direction: column;
+      }
+      .panelhead {
+        padding: 20px 22px 0;
+        height: 49px;
+        flex: none;
+      }
+      .choice {
+        background: #0b121e;
+        border-radius: 7px;
+        padding: 3px;
+        gap: 2px;
+        border: 1px solid #202e3f;
+      }
+      .choice button {
+        padding: 4px 12px;
+        font-size: 12px;
+        color: #9aadc3;
+        border-radius: 5px;
+        font-weight: 500;
+      }
+      .choice button.active {
+        background: #243447;
+        color: #edf4ff;
+      }
+      .choice button:hover {
+        color: var(--mint);
+      }
+      .legend {
+        display: flex;
+        gap: 22px;
+        margin: 15px 0 0 24px;
+        color: #b4c3d6;
+        font-size: 12px;
+      }
+      .label {
+        gap: 8px;
+        white-space: nowrap;
+      }
+      .key {
+        width: 17px;
+        height: 2px;
+        background: currentColor;
+        position: relative;
+        border-radius: 2px;
+      }
+      .key:after {
+        content: "";
+        width: 6px;
+        height: 6px;
+        background: currentColor;
+        border-radius: 50%;
+        position: absolute;
+        left: 5px;
+        top: -2px;
+      }
+      .graph {
+        position: relative;
+        flex: 1;
+        margin: 12px 24px 14px 21px;
+        min-height: 0;
+      }
+      .graph svg {
+        overflow: visible;
+      }
+      .graphtext {
+        font: 12px "Segoe UI";
+        fill: #91a2ba;
+      }
+      .tooltip {
+        position: absolute;
+        z-index: 1;
+        pointer-events: none;
+        background: #182536f7;
+        border: 1px solid #35485c;
+        border-radius: 9px;
+        box-shadow: 0 6px 22px #0004;
+        font-size: 12px;
+        top: 3px;
+        padding: 10px 13px;
+        min-width: 148px;
+      }
+      .tooltip .row {
+        margin-top: 7px;
+        color: #bfcfe2;
+        gap: 23px;
+      }
+      .tooltip strong {
+        color: #edf3fb;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .donutWrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-evenly;
+        gap: 19px;
+        flex: 1;
+        padding: 8px 23px 16px;
+      }
+      .donut {
+        position: relative;
+        width: 47%;
+        max-width: 196px;
+        flex-shrink: 0;
+        aspect-ratio: 1/1;
+      }
+      .donut > div {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .donut strong {
+        font-size: 33px;
+        line-height: 1.3;
+        font-weight: 600;
+        letter-spacing: -0.6px;
+      }
+      .donut small {
+        margin-top: 2px;
+      }
+      .typeList {
+        flex: 1;
+        max-width: 235px;
+      }
+      .typeItem {
+        font-size: 13px;
+        display: grid;
+        width: 100%;
+        align-items: center;
+        grid-template-columns: 1fr 30px 49px;
+        height: 41px;
+        text-align: right;
+        color: #f2f6fd;
+      }
+      .typeItem .label {
+        color: #c1cde0;
+      }
+      .typeItem:hover .label {
+        color: var(--mint);
+      }
+      .typeItem small {
+        font-size: 12px;
+      }
+      .typeItem b {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .typeItem .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 3px;
+      }
+      .smalllink {
+        gap: 5px;
+        color: var(--mint);
+        font-size: 13px;
+      }
+      .smalllink:hover {
+        text-decoration: underline;
+      }
+      .recent,
+      .ranks {
+        height: 314px;
+      }
+      .recent .panelhead,
+      .ranks .panelhead {
+        height: 61px;
+        padding-top: 0;
+      }
+      .tablebox {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        white-space: nowrap;
+        width: 100%;
+        font-size: 13px;
+        text-align: left;
+      }
+      th {
+        font-weight: 500;
+        color: #93a4bc;
+        background: #151f2e;
+        font-size: 12px;
+        height: 36px;
+      }
+      th,
+      td {
+        padding: 0 9px;
+      }
+      td {
+        height: 42px;
+        border-bottom: 1px solid #202c3b;
+        color: #cbd7e8;
+      }
+      th:first-child,
+      td:first-child {
+        padding-left: 22px;
+      }
+      th:last-child,
+      td:last-child {
+        padding-right: 19px;
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      tbody tr {
+        cursor: pointer;
+      }
+      tbody tr:hover,
+      tbody tr:focus-visible {
+        background: #192739;
+        outline: none;
+      }
+      .flag,
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--c);
+        background: color-mix(in srgb, var(--c) 11%, transparent);
+        border-radius: 5px;
+        font-size: 12px;
+        gap: 5px;
+        padding: 2px 8px;
+        font-weight: 500;
+      }
+      .eventname {
+        font-weight: 500;
+        color: #e0e8f4;
+      }
+      .mono {
+        font: 12.5px var(--mono);
+      }
+      .status {
+        gap: 7px;
+        font-size: 12px;
+        color: #b3c4d7;
+      }
+      .status .dot {
+        width: 6px;
+        height: 6px;
+      }
+      .num {
+        font-family: "Segoe UI", sans-serif;
+      }
+      .last {
+        color: #8b9eb7;
+      }
+      .ranking {
+        padding: 0 23px;
+      }
+      .rank {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin-bottom: 13px;
+      }
+      .rank .row {
+        font-size: 13px;
+        margin-bottom: 7px;
+        color: #c4d3e6;
+      }
+      .rank .row b {
+        font-weight: 600;
+        font-size: 14px;
+        color: #edf4ff;
+      }
+      .rank .row i {
+        font: 600 12px "Segoe UI";
+        color: #8498b4;
+        width: 17px;
+      }
+      .rank .flex {
+        gap: 7px;
+      }
+      .rank .mono {
+        font-size: 13px;
+      }
+      .rank:hover .mono {
+        color: var(--mint);
+      }
+      .track {
+        height: 6px;
+        background: #202f40;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .track div {
+        height: 100%;
+        background: linear-gradient(90deg, #238c8a, #4be0c1);
+        border-radius: 8px;
+      }
+      .rank:hover .track div {
+        background: var(--mint);
+      }
+      .ranking .rank:last-child {
+        margin-bottom: 0;
+      }
+      .back {
+        position: fixed;
+        inset: 0;
+        z-index: 8;
+        background: #01071091;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .drawer {
+        width: min(520px, 100%);
+        background: #101926;
+        border-left: 1px solid #2c394d;
+        box-shadow: -12px 0 56px #0004;
+        height: 100%;
+        overflow: auto;
+        padding: 0 26px 32px;
+        animation: enter 0.18s ease-out;
+      }
+      @keyframes enter {
+        from {
+          transform: translateX(50px);
+          opacity: 0.6;
+        }
+      }
+      .drawer > .row:first-child {
+        height: 72px;
+        border-bottom: 1px solid var(--stroke);
+        margin-bottom: 24px;
+      }
+      .drawer h2 {
+        font-size: 19px;
+      }
+      .drawer h3 {
+        margin: 24px 0 13px;
+      }
+      .drawer .line {
+        border-bottom: 1px solid var(--stroke);
+        padding: 13px 0;
+        color: #d7e2f1;
+      }
+      .drawer .line > span:first-child {
+        color: var(--sub);
+      }
+      .snippet {
+        font: 13px/1.9 var(--mono);
+        background: #0a111b;
+        padding: 16px;
+        border-radius: 10px;
+        color: #adc3d6;
+        white-space: pre-wrap;
+        word-break: break-all;
+        border: 1px solid var(--stroke);
+      }
+      .drawer p {
+        font-size: 14px;
+        line-height: 1.85;
+        color: #b9c9de;
+      }
+      .record {
+        display: block;
+        width: 100%;
+        padding: 13px 3px;
+        text-align: left;
+        border-bottom: 1px solid var(--stroke);
+      }
+      .record .row + .row {
+        margin-top: 5px;
+      }
+      .search {
+        background: #0a111b;
+        border: 1px solid var(--stroke);
+        color: #e7f2ff;
+        border-radius: 8px;
+        padding: 10px 12px;
+        width: 100%;
+      }
+      .search:focus {
+        outline: 1px solid var(--mint);
+      }
+      .count {
+        margin: 14px 0 3px;
+        display: block;
+      }
+      .navShade {
+        display: none;
+      }
+      .collapsed .shell {
+        margin-left: 0;
+      }
+      .collapsed aside {
+        transform: translateX(-100%);
+      }
+      @media (min-width: 1620px) {
+        :root {
+          --left: 232px;
+          --gap: 22px;
+        }
+        .trend,
+        .types {
+          height: 340px;
+        }
+        .recent,
+        .ranks {
+          height: 336px;
+        }
+        .rank {
+          margin-bottom: 17px;
+        }
+        td {
+          height: 46px;
+        }
+        .donutWrap {
+          gap: 26px;
+          padding: 14px 32px 21px;
+        }
+        .kpi {
+          height: 154px;
+        }
+      }
+      @media (max-width: 1430px) {
+        :root {
+          --left: 192px;
+          --gap: 16px;
+        }
+        .brand {
+          padding: 0 17px;
+          gap: 8px;
+        }
+        .panels {
+          grid-template-columns: minmax(0, 1.92fr) minmax(350px, 1fr);
+        }
+        main {
+          padding: 20px;
+        }
+        .donutWrap {
+          gap: 12px;
+          padding: 6px 16px 14px;
+        }
+        .donut {
+          width: 45%;
+        }
+        .typeItem {
+          grid-template-columns: 1fr 24px 42px;
+          font-size: 12px;
+        }
+        .kpi {
+          padding: 15px 17px;
+          height: 134px;
+        }
+        .knum {
+          font-size: 31px;
+        }
+        .spark {
+          right: 12px;
+          width: 32%;
+        }
+        .recent td,
+        .recent th {
+          padding: 0 6px;
+        }
+        .recent td:first-child,
+        .recent th:first-child {
+          padding-left: 15px;
+        }
+        .snode {
+          padding: 12px;
+        }
+        .sidefoot {
+          padding: 0 14px 20px;
+        }
+      }
+      @media (max-width: 1240px) {
+        aside {
+          transform: translateX(-100%);
+        }
+        .shell {
+          margin-left: 0;
+        }
+        .collapsed aside {
+          transform: translateX(0);
+        }
+        .collapsed .navShade {
+          display: block;
+          position: fixed;
+          inset: 0;
+          background: #0009;
+          z-index: 5;
+        }
+        .bar {
+          margin-bottom: 16px;
+        }
+      }
+      @media (min-width: 1241px) and (max-height: 900px) {
+        main {
+          padding-top: 16px;
+          padding-bottom: 16px;
+        }
+        .header {
+          height: 56px;
+        }
+        .bar {
+          margin-bottom: 14px;
+        }
+        .trend,
+        .types {
+          height: 283px;
+        }
+        .recent,
+        .ranks {
+          height: 294px;
+        }
+        .kpi {
+          height: 128px;
+          padding-top: 12px;
+          padding-bottom: 12px;
+        }
+        .knum {
+          line-height: 40px;
+        }
+        .rank {
+          margin-bottom: 10px;
+        }
+        td {
+          height: 38px;
+        }
+        .recent .panelhead,
+        .ranks .panelhead {
+          height: 55px;
+        }
+        .terrain {
+          height: 136px;
+        }
+      }
+      @media (max-width: 1030px) {
+        .panels {
+          grid-template-columns: 1fr 1fr;
+        }
+        .trend,
+        .recent {
+          grid-column: 1/-1;
+        }
+        .types {
+          grid-row: 3;
+          min-height: 300px;
+        }
+        .spark {
+          width: 29%;
+          height: 38px;
+          bottom: 42px;
+        }
+        .donutWrap {
+          padding: 8px 19px 14px;
+        }
+        .typeItem {
+          font-size: 13px;
+        }
+        .panels {
+          grid-template-rows: auto auto auto;
+        }
+        .recent td,
+        .recent th {
+          padding: 0 13px;
+        }
+        .kpi:first-child .spark {
+          bottom: 14px;
+          height: 25px;
+        }
+        .knum {
+          font-size: 28px;
+        }
+        .kpi {
+          padding: 12px 14px;
+        }
+      }
+      @media (max-width: 760px) {
+        :root {
+          --gap: 12px;
+          --left: 212px;
+        }
+        .kpis {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .panels {
+          grid-template-columns: 1fr;
+        }
+        .header {
+          height: 55px;
+          padding: 0 12px;
+        }
+        .crumb .home,
+        .crumb > i > .icon,
+        .who > span:last-of-type,
+        .who > svg,
+        .bar .asof,
+        .header .tools > .sep,
+        .header .tools .full,
+        .header .crumb .sep {
+          display: none;
+        }
+        .header .flex {
+          gap: 5px;
+        }
+        .header .tools {
+          gap: 8px;
+        }
+        main {
+          padding: 15px 12px;
+        }
+        .bar {
+          height: 36px;
+        }
+        .bar h1 {
+          font-size: 21px;
+        }
+        .bar .action {
+          gap: 6px;
+        }
+        .btn {
+          font-size: 12px;
+          padding: 0 9px;
+          height: 33px;
+          gap: 5px;
+        }
+        .btn.primary span,
+        .btn.sq {
+          display: none;
+        }
+        .panelhead {
+          padding: 15px 14px 0;
+          height: 45px;
+        }
+        h2 {
+          font-size: 15px;
+        }
+        .legend {
+          margin: 15px 0 0 14px;
+          gap: 18px;
+        }
+        .graph {
+          margin: 10px 16px 13px 9px;
+        }
+        .choice button {
+          padding: 4px 9px;
+        }
+        .trend {
+          height: 289px;
+        }
+        .types {
+          min-height: 230px;
+          height: auto;
+        }
+        .donutWrap {
+          padding: 14px 16px 19px;
+          gap: 16px;
+        }
+        .donut {
+          max-width: 176px;
+        }
+        .donut strong {
+          font-size: 26px;
+        }
+        .typeItem {
+          font-size: 12px;
+        }
+        .recent,
+        .ranks {
+          height: 306px;
+        }
+        .recent .panelhead,
+        .ranks .panelhead {
+          height: 54px;
+        }
+        .kpi {
+          height: 119px;
+        }
+        .knum {
+          line-height: 34px;
+          font-size: 26px;
+        }
+        .khead {
+          font-size: 13px;
+          gap: 6px;
+        }
+        .delta {
+          font-size: 11px;
+          gap: 5px;
+        }
+        .delta span {
+          font-size: 12px;
+        }
+        .spark {
+          width: 28%;
+          height: 29px;
+          bottom: 39px;
+        }
+        .kpi:first-child .spark {
+          display: none;
+        }
+        .tooltip {
+          font-size: 11px;
+          min-width: 128px;
+          padding: 7px 10px;
+        }
+        .drawer {
+          padding: 0 18px 30px;
+        }
+        .navblock {
+          margin-top: 8px;
+        }
+        .nav {
+          height: 40px;
+        }
+        .sect {
+          padding-top: 13px;
+        }
+        .terrain {
+          height: 115px;
+        }
+      }
+      @media (max-width: 390px) {
+        .spark {
+          display: none;
+        }
+        .donutWrap {
+          padding: 12px;
+          gap: 10px;
+        }
+        .typeItem {
+          grid-template-columns: 1fr 20px 38px;
+        }
+        .typeItem .label {
+          gap: 5px;
+        }
+        .kpi {
+          padding: 10px;
+        }
+        .knum {
+          font-size: 25px;
+        }
+        .live {
+          font-size: 12px;
+        }
+        .header .crumb i {
+          font-size: 12px;
+        }
+      }
+      @media (max-height: 620px) {
+        .sidefoot {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      .act,
+      .rule select,
+      .rule input[type="number"] {
+        background: #122136;
+        color: #e9f6ff;
+        border: 1px solid #34506b;
+        border-radius: 6px;
+        font-size: 14px;
+        padding: 8px 11px;
+        white-space: nowrap;
+      }
+      .act:hover {
+        border-color: var(--mint);
+      }
+      .act:disabled {
+        color: var(--mint);
+        cursor: default;
+      }
+      .rule {
+        padding: 18px 0;
+        border-bottom: 1px solid #344154;
+      }
+      .rule label {
+        font-size: 13px;
+        color: #d2e3ef;
+      }
+      .rule input[type="number"],
+      .rule select {
+        display: block;
+        width: 100px;
+        margin-top: 6px;
+      }
+      .drawer {
+        font-size: 14px;
+      }
+      .smalllink {
+        display: flex;
+        gap: 5px;
+        color: var(--mint);
+      }
+      .mono {
+        overflow-wrap: anywhere;
+      }
+      td.mono {
+        max-width: 175px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .obsSel {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        max-width: 100%;
+        cursor: pointer;
+      }
+      .obsSel option {
+        background: #102134;
+        color: #edf6ff;
+        font-size: 15px;
+      }
+      .obsText,
+      .obsIP {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: inline-block;
+        vertical-align: middle;
+        max-width: 180px;
+      }
+      .events .obsText {
+        max-width: 330px;
+      }
+      .recent .obsText {
+        max-width: clamp(78px, 12vw, 230px);
+      }
+      .recent .obsIP {
+        max-width: clamp(85px, 9vw, 170px);
+      }
+      .ranksw .obsIP {
+        max-width: 150px;
+      }
+      .ranking .obsIP {
+        max-width: 150px;
+      }
+      .emptyObs {
+        color: #9fb3c8;
+        font-size: 15px;
+        line-height: 1.8;
+      }
+      #siteLink {
+        color: var(--mint);
+        text-decoration: none;
+        margin-top: 10px;
+      }
+      #modeName {
+        cursor: pointer;
+      }
+      .portalRules .typeItem {
+        height: 29px;
+        font-size: 12px;
+        grid-template-columns: minmax(92px, 1fr) 27px 42px;
+      }
+      .portalRules .donutWrap {
+        gap: 10px;
+        padding: 7px 15px 11px;
+      }
+      .portalRules .donut {
+        width: 41%;
+      }
+      .portalRules .typeItem .label {
+        gap: 6px;
+        white-space: nowrap;
+      }
+      @media (max-width: 1200px) {
+        .portalRules .donut {
+          width: 35%;
+        }
+      }
+      @media (max-width: 390px) {
+        .portalRules .typeItem small {
+          display: none;
+        }
+        .portalRules .typeItem {
+          grid-template-columns: 1fr 28px;
+        }
+      }
+      .portalRules .type + .type,
+      .portalRules .typeItem + .typeItem {
+        border-top: 1px solid #89bde018;
+      }
+      .portalRules .type small,
+      .portalRules .typeItem small {
+        color: var(--category);
+      }
+      .portalRules .type .dot,
+      .portalRules .typeItem .dot {
+        border-radius: 1px;
+        width: 7px;
+        height: 7px;
+      }
+      .alertIntro {
+        padding-bottom: 18px;
+        margin: 0 0 18px;
+        border-bottom: 1px solid #2a3b50;
+        text-align: left;
+      }
+      .drawer .alertIntro h3 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #ecf3ff;
+        margin: 16px 0 5px;
+      }
+      .drawer .alertIntro p {
+        margin: 0;
+        line-height: 1.7;
+      }
+      .alertIntro ul {
+        font-size: 14px;
+        color: #d4e3f4;
+        line-height: 1.8;
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+      .alertIntro li span {
+        color: #a7bcd2;
+        white-space: nowrap;
+      }
+      .donut > div,
+      .dough .ctr {
+        pointer-events: none;
+      }
+      .alertArc {
+        cursor: pointer;
+        pointer-events: visiblePainted;
+      }
+      .alertArc:hover {
+        stroke-width: 23;
+      }
+      .response {
+        margin: 16px 0;
+        overflow-wrap: anywhere;
+      }
+      .response textarea,
+      .response input,
+      .response select {
+        font: inherit;
+        font-size: 14px;
+        color: #e9f6ff;
+        background: #0c1726;
+        border: 1px solid #34506b;
+        border-radius: 5px;
+        padding: 9px;
+        max-width: 100%;
+      }
+      .response textarea {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        resize: vertical;
+        box-sizing: border-box;
+      }
+      .response .tools {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 10px 0;
+      }
+      .response .entry {
+        padding: 12px 0;
+        border-bottom: 1px solid #2a3a50;
+        line-height: 1.65;
+        font-size: 14px;
+      }
+      .response small {
+        display: block;
+        color: #abbdd1;
+        line-height: 1.65;
+      }
+      .response .note {
+        white-space: pre-wrap;
+      }
+      .response .primary {
+        color: var(--mint);
+        border-color: var(--mint);
+      }
+      .response [role="alert"] {
+        color: #ffb478;
+      }</style
+    ><link rel="icon" href="data:,"
+  /></head>
+  <body
+    ><aside
+      ><div class="brand" onclick="home()">
+        <svg width="36" height="40" viewBox="0 0 38 42" fill="none">
+          <defs>
+            <linearGradient id="logo" x1="0" x2="1" y1="0" y2="1">
+              <stop stop-color="#8affe3" />
+              <stop offset="1" stop-color="#13c6ab" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M19 1 36 7 35 13 19 7.5 8 11.5 9 16.2 32 21 30 28 19 40 5 28 4 22 11.5 24 19 31.5 24.6 25.5 2.9 20.4 1 7Z"
+            fill="url(#logo)"
+          />
+          <path d="M12 13.7 19 11 35 16.3 34 19.4Z" fill="#9effec" />
+        </svg>
+        <div><strong>哨兵</strong></div></div
+      >
+      <nav id="nav"></nav
+      ><div class="sidefoot"
+        ><div class="terrain" id="terrain"></div
+        ><button class="snode" style="width: 100%; text-align: left" onclick="openView('sources')"
+          ><div class="row"
+            ><div class="flex"><i data-i="server"></i><b>日志来源</b></div></div
+          ><small id="srcState"></small></button></div
+    ></aside>
+    <div class="navShade" onclick="toggleMenu()"></div>
+    <div class="shell"
+      ><header class="header row"
+        ><div class="flex crumb"
+          ><button class="icbtn" title="收起或展开导航" onclick="toggleMenu()"><i data-i="panel"></i></button
+          ><span class="sep"></span><span class="home">安全工作台</span><i data-i="right" data-s="14"></i
+          ><i>态势总览</i></div
+        >
+        <div class="flex tools"
+          ><span class="live flex"><span id="modeName" onclick="source()">连接中</span></span
+          ><span class="sep"></span
+          ><button class="icbtn full" title="全屏" onclick="full()"><i data-i="full"></i></button
+          ><button class="icbtn bell" title="待处理告警" onclick="list('待处理告警', (x) => x.status === 0)"
+            ><i data-i="bell"></i
+          ></button>
+          <span class="sep"></span
+          ><button class="flex who" onclick="openView('profile')"
+            ><span class="avatar">A</span><span>管理员</span><i data-i="down" data-s="15"></i></button></div
+      ></header>
+      <main>
+        <section class="bar row"
+          ><div class="flex"><h1>态势总览</h1><span class="asof">更新于 16:00:00</span></div>
+          <div class="action"
+            ><label class="btn drop"
+              ><i data-i="clock" data-s="16"></i><span id="rangeLabel">最近 24 小时</span
+              ><i data-i="down" data-s="14"></i
+              ><select aria-label="时间范围" id="range" onchange="render()"
+                ><option value="24">最近 24 小时</option
+                ><option value="12">最近 12 小时</option
+                ><option value="6">最近 6 小时</option></select
+              ></label
+            >
+            <button class="btn primary" onclick="downloadData()" title="导出告警数据"
+              ><i data-i="export" data-s="16"></i><span>导出数据</span></button
+            ></div
+          ></section
+        >
+        <section class="kpis" id="kpis"></section>
+        <div class="panels">
+          <section class="box trend"
+            ><div class="panelhead"
+              ><h2 id="gtitle">日志采集趋势</h2
+              ><div class="choice"
+                ><button class="active" onclick="mode(0)">日志量</button
+                ><button onclick="mode(1)">告警量</button></div
+              ></div
+            ><div class="legend" id="legend"></div><div class="graph" id="graph"></div
+          ></section>
+          <section class="box types"
+            ><div class="panelhead"><h2>告警类型分布</h2><small>单位：条</small></div
+            ><div class="donutWrap" id="types"></div
+          ></section>
+          <section class="box recent"
+            ><div class="panelhead"
+              ><div class="flex"
+                ><h2
+                  ><span id="feedLabel" hidden>告警动态</span
+                  ><select class="obsSel" aria-label="记录类型" id="feedMode" onchange="switchObs()"
+                    ><option value="observed">最新活动</option
+                    ><option value="alerts">告警动态</option></select
+                  ></h2
+                ></div
+              ><button id="showAll" class="smalllink" onclick="openView('alerts')"
+                >查看全部 <i data-i="arrow" data-s="16"></i></button></div
+            ><div class="tablebox"
+              ><table
+                ><thead
+                  ><tr
+                    ><th>告警时间</th><th>风险等级</th><th>告警名称</th><th>来源 IP</th><th>日志源</th
+                    ><th>处理状态</th><th></th></tr></thead
+                ><tbody id="recent"></tbody></table></div
+          ></section>
+          <section class="box ranks"
+            ><div class="panelhead"
+              ><h2
+                ><span id="rankLabel" hidden>告警来源 IP</span
+                ><select aria-label="排行类型" class="obsSel" id="rankMode" onchange="switchObs()"
+                  ><option value="tcp">TCP 对端 IP</option
+                  ><option value="clients">访问与认证来源 IP</option
+                  ><option value="alerts">告警来源 IP</option></select
+                ></h2
+              ><small id="rankUnit">观测次数</small></div
+            ><div class="ranking" id="ranking"></div
+          ></section> </div></main></div
+    ><div id="modal"></div>
+    <script src="/client.js"></script
+    ><script>
+      const $ = (s) => document.getElementById(s),
+        icons = {
+          screen: "M3 4H21V17H3ZM12 17V21M7 21H17M6 13L10 9 13 12 18 7",
+          panel: "M4 4H20Q21 4 21 5V19Q21 20 20 20H4Q3 20 3 19V5Q3 4 4 4ZM9 4V20",
+          grid: "M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z",
+          shield: "M12 2 21 6V11Q21 18 12 22Q3 18 3 11V6ZM12 8V12M12 16H12.01",
+          search: "M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5ZM16 16 21 21",
+          rule: "M3 6H8M12 6H21M3 17H13M17 17H21M12 6A2.35 2.35 0 1 1 7.3 6A2.35 2.35 0 1 1 12 6M17 17A2.35 2.35 0 1 1 12.3 17A2.35 2.35 0 1 1 17 17Z",
+          db: "M4 6A8 3 0 1 0 20 6A8 3 0 1 0 4 6M4 6V18A8 3 0 1 0 20 18V6M4 12A8 3 0 1 0 20 12",
+          server:
+            "M4 3H20Q21 3 21 4V9Q21 10 20 10H4Q3 10 3 9V4Q3 3 4 3ZM4 14H20Q21 14 21 15V20Q21 21 20 21H4Q3 21 3 20V15Q3 14 4 14ZM7 6.5H8M7 17.5H8",
+          right: "M9 6L15 12L9 18",
+          down: "M6 9L12 15L18 9",
+          arrow: "M4 12H19M14 6L20 12L14 18",
+          up: "M5 17L18 4M6 4H18V16",
+          dn: "M5 5L18 18M6 18H18V6",
+          clock: "M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14",
+          bell: "M5 10C5 1 19 1 19 10V13L21 17H3L5 13ZM10 20Q12 22 14 20",
+          export: "M12 3V15M7 10 12 15 17 10M4 15V20H20V15",
+          full: "M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15",
+          alert: "M10.4 4Q12 1.4 13.6 4L22 18Q23 20.5 20 20.5H4Q1 20.5 2 18ZM12 9V13M12 17H12.01",
+          log: "M5 3H15L20 8V21H5ZM14 3V9H20M9 13H16M9 17H14",
+          x: "M6 6L18 18M6 18L18 6",
+          flag: "M5 21V4Q8 1 13 4Q17 6 20 4V14Q17 16 13 14Q9 12 5 14",
+          book: "M3 5Q7 3 12 6Q17 3 21 5V20Q16 18 12 21Q7 18 3 20ZM12 6V21",
+        };
+      function ic(k, s = 18) {
+        return (
+          '<svg class="icon" width="' +
+          s +
+          '" height="' +
+          s +
+          '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' +
+          icons[k] +
+          '"/></svg>'
+        );
+      }
+      document
+        .querySelectorAll("[data-i]")
+        .forEach((e) => (e.innerHTML = ic(e.dataset.i, e.dataset.s || 18)));
+      const mint = "#44e4c4",
+        blue = "#849bff",
+        red = "#ff747f",
+        gold = "#ffbc62",
+        colors = [mint, blue, gold, "#b88bfa"],
+        levels = ["高危", "中危", "低危"],
+        st = ["待处理", "处理中", "已处理", "误报"],
+        names = ["登录失败", "异常访问", "服务错误", "权限拒绝"],
+        sources = ["Nginx 访问日志", "Linux 认证日志"];
+      function nav() {
+        $("nav").innerHTML = [
+          "监测分析",
+          ["grid", "态势总览", "home"],
+          ["shield", "告警中心", "alerts"],
+          ["search", "日志检索", "logs"],
+          ["screen", "可视化大屏", "wall"],
+          "平台管理",
+          ["rule", "规则管理", "rules"],
+          ...(snapshot?.windows === false ? [] : [["shield", "IP 黑名单", "blocks"]]),
+          ["db", "数据源管理", "sources"],
+        ]
+          .map((i, j) =>
+            typeof i === "string"
+              ? (j ? '<div class="navblock"></div>' : "") + '<div class="sect">' + i + "</div>"
+              : '<button class="nav ' +
+                (j === 1 ? "sel" : "") +
+                '" onclick="openView(\'' +
+                i[2] +
+                "')\">" +
+                ic(i[0], 19) +
+                i[1] +
+                (j === 2 ? '<span class="bubble" id="badge">12</span>' : "") +
+                "</button>",
+          )
+          .join("");
+      }
+      nav();
+      function terrain() {
+        let lines = "";
+        for (let j = 0; j < 38; j++) {
+          let pts = [];
+          for (let x = -5; x < 226; x += 3) {
+            let y =
+              78 +
+              j * 2.3 +
+              14 * Math.sin(x * 0.023 + j * 0.08) -
+              57 * Math.exp(-(((x - 170 + j * 1.8) / 43) ** 2)) -
+              27 * Math.exp(-(((x - 25 - j * 1.1) / 43) ** 2));
+            pts.push(x + "," + y.toFixed(1));
+          }
+          lines +=
+            '<polyline points="' +
+            pts.join(" ") +
+            '" stroke="#29b7ad" opacity="' +
+            (0.16 + j * 0.005) +
+            '" stroke-width=".75" fill="none"/>';
+        }
+        $("terrain").innerHTML =
+          '<svg width="100%" height="100%" viewBox="0 0 214 178" preserveAspectRatio="none">' +
+          lines +
+          "</svg>";
+      }
+      terrain();
+      let data = records,
+        hours = 24,
+        showAlert = false,
+        series = [],
+        lastFocus;
+      function line(p) {
+        return p
+          .map(([x, y], i) => {
+            if (!i) return "M" + x + " " + y;
+            let [a, b] = p[i - 1],
+              s = (x - a) * 0.35;
+            return "C" + (a + s) + " " + b + " " + (x - s) + " " + y + " " + x + " " + y;
+          })
+          .join(" ");
+      }
+      function area(p, h, c, id, o) {
+        const d = line(p);
+        return (
+          '<defs><linearGradient id="' +
+          id +
+          '" x1="0" x2="0" y1="0" y2="1"><stop stop-color="' +
+          c +
+          '" stop-opacity="' +
+          o +
+          '"/><stop offset="1" stop-color="' +
+          c +
+          '" stop-opacity="0.01"/></linearGradient></defs><path d="' +
+          d +
+          "V" +
+          h +
+          "H" +
+          p[0][0] +
+          'Z" fill="url(#' +
+          id +
+          ')"/><path d="' +
+          d +
+          '" fill="none" stroke="' +
+          c +
+          '" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.2" vector-effect="non-scaling-stroke"/>'
+        );
+      }
+      function spark(a, c, id) {
+        let m = Math.max(1, ...a),
+          s = a.map((n, i) => [(i * 120) / (a.length - 1), 40 - (36 * n) / m]);
+        return (
+          '<svg class="spark" viewBox="0 0 120 50" preserveAspectRatio="none">' +
+          area(s, 50, c, id, 0.27) +
+          "</svg>"
+        );
+      }
+      const minis = [];
+      function render() {
+        hours = +$("range").value;
+        data = records.filter((a) => a.when > end - hours * 3600);
+        $("rangeLabel").textContent = "最近 " + hours + " 小时";
+        let count = total(logsA.slice(-hours * 2)) + total(logsB.slice(-hours * 2)),
+          dict = [
+            count,
+            data.length,
+            data.filter((a) => a.level === 0).length,
+            data.filter((a) => !a.status).length,
+          ];
+        $("badge").textContent = dict[3];
+        let prior = [
+          total(logsA.slice(-hours * 4, -hours * 2)) + total(logsB.slice(-hours * 4, -hours * 2)),
+          ...[(a) => true, (a) => a.level === 0, (a) => !a.status].map(
+            (fn) =>
+              records.filter((a) => a.when > end - hours * 7200 && a.when <= end - hours * 3600 && fn(a))
+                .length,
+          ),
+        ];
+        minis[0] = logsA.slice(-hours * 2).map((n, i) => n + logsB.slice(-hours * 2)[i]);
+        [(x) => true, (x) => x.level === 0, (x) => !x.status].forEach(
+          (f, j) =>
+            (minis[j + 1] = Array.from(
+              { length: hours * 2 },
+              (_, i) =>
+                data.filter((x) => f(x) && Math.floor((end - x.when) / 1800) === hours * 2 - i - 1).length,
+            )),
+        );
+        $("kpis").innerHTML = ["日志总量", "告警总数", "高危告警", "待处理告警"]
+          .map((s, i) => {
+            let c = [mint, blue, red, gold][i],
+              r = 100 * (dict[i] / prior[i] - 1);
+            return (
+              '<button class="box kpi" onclick="metric(' +
+              i +
+              ')" style="--c:' +
+              c +
+              '"><div class="khead"><span class="kico">' +
+              ic(["log", "shield", "alert", "clock"][i], 17) +
+              "</span>" +
+              s +
+              '</div><div class="knum">' +
+              num(dict[i]) +
+              '</div><div class="delta">' +
+              (hours === 24 ? "较前一日" : "较前 " + hours + " 小时") +
+              '<span style="color:' +
+              (!i || r <= 0 ? mint : red) +
+              '">' +
+              (prior[i] ? (r === 0 ? "" : ic(r > 0 ? "up" : "dn", 14)) + Math.abs(r).toFixed(1) + "%" : "—") +
+              "</span></div>" +
+              spark(minis[i], c, "m" + i) +
+              "</button>"
+            );
+          })
+          .join("");
+        let a = 0,
+          ring = "",
+          list = "";
+        displayGroups().forEach(({ color: c, i, n: n }) => {
+          let r = (n / Math.max(1, data.length)) * 100;
+          ring +=
+            '<circle class="alertArc" onclick="byType(' +
+            i +
+            ')" transform="rotate(-90 100 100)" cx="100" cy="100" r="83" pathLength="100" stroke="' +
+            c +
+            '" stroke-width="20" fill="none" stroke-dasharray="' +
+            Math.max(0, r - 0.7) +
+            " " +
+            (100 - Math.max(0, r - 0.7)) +
+            '" stroke-dashoffset="' +
+            -a +
+            '"><title>' +
+            names[i] +
+            " · 查看介绍与告警</title></circle>";
+          a += r;
+          list +=
+            '<button class="typeItem" title="查看介绍与告警" style="--category:' +
+            c +
+            '" onclick="byType(' +
+            i +
+            ')"><span class="label"><i class="dot" style="color:' +
+            c +
+            '"></i>' +
+            names[i] +
+            "</span><b>" +
+            n +
+            "</b><small>" +
+            r.toFixed(1) +
+            "%</small></button>";
+        });
+        $("types").innerHTML =
+          '<div class="donut"><svg viewBox="0 0 200 200">' +
+          ring +
+          "</svg><div><strong>" +
+          data.length +
+          '</strong><small>告警总数</small></div></div><div class="typeList">' +
+          list +
+          "</div>";
+        if (rankMode === "alerts" || (wall && historyOpen)) {
+          let ranking = ips
+            .map((ip, i) => ({ i, ip, n: data.filter((x) => x.ip === ip).length }))
+            .filter((v) => v.n && v.ip !== "本机")
+            .sort((a, b) => b.n - a.n);
+          $("ranking").innerHTML = ranking
+            .slice(0, 5)
+            .map(
+              (a, j) =>
+                '<button class="rank" onclick="byIP(' +
+                a.i +
+                ')"><span class="row"><span class="flex"><i>0' +
+                (j + 1) +
+                '</i><span class="mono">' +
+                a.ip +
+                "</span></span><b>" +
+                a.n +
+                '</b></span><div class="track"><div style="width:' +
+                (a.n * 100) / ranking[0].n +
+                '%"></div></div></button>',
+            )
+            .join("");
+        }
+        if (feedMode === "alerts" || (wall && historyOpen)) {
+          alertHead();
+          $("recent").innerHTML =
+            data
+              .slice(0, 5)
+              .map(
+                (x) =>
+                  '<tr tabindex="0" onclick="detail(' +
+                  x.id +
+                  ")\" onkeydown=\"if(event.key==='Enter')detail(" +
+                  x.id +
+                  ')"><td class="num">' +
+                  time(x.when) +
+                  "</td><td>" +
+                  flag(x) +
+                  '</td><td class="eventname">' +
+                  x.name +
+                  '</td><td class="mono">' +
+                  x.ip +
+                  "</td><td>" +
+                  sources[x.src] +
+                  "</td><td>" +
+                  statusTag(x) +
+                  '</td><td class="last">' +
+                  ic("right", 15) +
+                  "</td></tr>",
+              )
+              .join("") || '<tr><td colspan="7">此时段没有告警</td></tr>';
+        }
+        syncActivity();
+        chart();
+      }
+      function flag(x) {
+        return (
+          '<span class="flag" style="--c:' +
+          [red, gold, "#7caaff"][x.level] +
+          '">' +
+          levels[x.level] +
+          "</span>"
+        );
+      }
+      function statusTag(x) {
+        return (
+          '<span class="status"><i class="dot" style="color:' +
+          [gold, blue, mint, "#b1bfd1"][x.status] +
+          '"></i>' +
+          st[x.status] +
+          "</span>"
+        );
+      }
+      function mode(m) {
+        showAlert = m === 1;
+        chart();
+      }
+      function chart() {
+        let g = $("graph"),
+          w = g.clientWidth,
+          h = g.clientHeight;
+        if (w < 100 || h < 50) return;
+        let l = 38,
+          right = w - 9,
+          t = 10,
+          b = h - 27,
+          n = hours * 2,
+          s = end - hours * 3600,
+          pts = [],
+          x = (i) => l + ((right - l) * i) / n;
+        let v = showAlert
+          ? [0, 1].map((j) =>
+              Array.from({ length: n + 1 }, (_, i) =>
+                i === 0
+                  ? 0
+                  : data.filter((q) => q.src === j && q.when > s + (i - 1) * 1800 && q.when <= s + i * 1800)
+                      .length,
+              ),
+            )
+          : [logsA.slice(-n - 1), logsB.slice(-n - 1)];
+        let ymax = Math.ceil(Math.max(1, ...v.flat()) / (showAlert ? 4 : 20)) * (showAlert ? 4 : 20),
+          y = (z) => b - ((b - t) * z) / ymax;
+        $("gtitle").textContent = showAlert ? "告警变化趋势" : "日志采集趋势";
+        document
+          .querySelectorAll(".choice button")
+          .forEach((e, i) => e.classList.toggle("active", +showAlert === i));
+        $("legend").innerHTML = sources
+          .map(
+            (a, j) =>
+              '<span class="label"><i class="key" style="color:' + [mint, blue][j] + '"></i>' + a + "</span>",
+          )
+          .join("");
+        let svg = '<svg width="100%" height="100%" viewBox="0 0 ' + w + " " + h + '">';
+        for (let i = 0; i < 5; i++) {
+          let val = (ymax * i) / 4;
+          svg +=
+            '<path stroke="#293647" stroke-dasharray="3 5" d="M' +
+            l +
+            " " +
+            y(val) +
+            "H" +
+            right +
+            '"/><text x="' +
+            (l - 10) +
+            '" y="' +
+            (y(val) + 4) +
+            '" text-anchor="end" class="graphtext">' +
+            num(val) +
+            "</text>";
+        }
+        let ticks = w < 440 ? 4 : hours === 24 ? 8 : 6;
+        for (let i = 0; i <= ticks; i++) {
+          svg +=
+            '<text class="graphtext" x="' +
+            x((i * n) / ticks) +
+            '" y="' +
+            (h - 3) +
+            '" text-anchor="' +
+            (i === 0 ? "start" : i === ticks ? "end" : "middle") +
+            '">' +
+            time(s + (i * hours * 3600) / ticks).slice(0, 5) +
+            "</text>";
+        }
+        v.forEach((a, j) => {
+          pts[j] = a.map((z, i) => [x(i), y(z)]);
+          svg += area(pts[j], b, [mint, blue][j], "chart" + j, j ? 0.26 : 0.28);
+        });
+        g.innerHTML = svg + '<g id="pin"></g></svg><div class="tooltip" id="tip"></div>';
+        const point = (i) => {
+          let xx = x(i),
+            tip = $("tip");
+          $("pin").innerHTML =
+            '<path d="M' +
+            xx +
+            " " +
+            t +
+            "V" +
+            b +
+            '" stroke="#7894b1" stroke-dasharray="4 4"/>' +
+            [0, 1]
+              .map(
+                (j) =>
+                  '<circle cx="' +
+                  xx +
+                  '" cy="' +
+                  pts[j][i][1] +
+                  '" r="4" stroke="#f2ffff" stroke-width="1.7" fill="' +
+                  [mint, blue][j] +
+                  '"/>',
+              )
+              .join("");
+          tip.innerHTML =
+            "<strong>" +
+            stamp(s + i * 1800).slice(0, -3) +
+            "</strong>" +
+            [0, 1]
+              .map(
+                (j) =>
+                  '<div class="row"><span class="label"><i class="dot" style="color:' +
+                  [mint, blue][j] +
+                  '"></i>' +
+                  sources[j] +
+                  "</span><strong>" +
+                  num(v[j][i]) +
+                  "</strong></div>",
+              )
+              .join("");
+          tip.style.left = (xx > w * 0.5 ? xx - tip.offsetWidth - 13 : xx + 13) + "px";
+          tip.style.top = Math.max(0, Math.min(h - tip.offsetHeight - 24, pts[0][i][1] - 125)) + "px";
+        };
+        const reset = () => {
+          if (w > 500) point(Math.round(n * 0.375));
+          else {
+            $("pin").innerHTML = "";
+            $("tip").hidden = true;
+          }
+        };
+        g.onpointermove = (e) => {
+          $("tip").hidden = false;
+          point(
+            Math.min(
+              n,
+              Math.max(1, Math.round(((e.clientX - g.getBoundingClientRect().left - l) * n) / (right - l))),
+            ),
+          );
+        };
+        g.onpointerleave = reset;
+        reset();
+      }
+      function toggleMenu() {
+        document.body.classList.toggle("collapsed");
+      }
+      function home() {
+        closePanel();
+        document.body.classList.remove("collapsed");
+        scrollTo(0, 0);
+      }
+      function full() {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen().catch(() => {});
+      }
+      function closePanel() {
+        if (!$("modal").innerHTML) return;
+        $("modal").innerHTML = "";
+        document.body.style.overflow = "";
+        if (lastFocus) lastFocus.focus({ preventScroll: true });
+      }
+      function panel(title, body) {
+        if (!$("modal").innerHTML) lastFocus = document.activeElement;
+        document.body.style.overflow = "hidden";
+        $("modal").innerHTML =
+          '<div class="back" onclick="if(event.target===this)closePanel()"><section class="drawer" role="dialog" aria-modal="true"><div class="row"><h2>' +
+          title +
+          '</h2><button class="icbtn" onclick="closePanel()" id="close" aria-label="关闭">' +
+          ic("x") +
+          "</button></div>" +
+          body +
+          "</section></div>";
+        $("close").focus();
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closePanel();
+        if (e.key === "Tab" && $("close")) {
+          let a = $("modal").querySelectorAll("button,input"),
+            i = Array.from(a).indexOf(document.activeElement);
+          if ((e.shiftKey && i === 0) || (!e.shiftKey && i === a.length - 1)) {
+            e.preventDefault();
+            a[e.shiftKey ? a.length - 1 : 0].focus();
+          }
+        }
+      });
+      const lineItem = (k, v) => '<div class="line row"><span>' + k + "</span><span>" + v + "</span></div>";
+      function metric(i) {
+        if (!i) openView("logs");
+        if (i === 1) openView("alerts");
+        if (i === 2) list("高危告警", (x) => x.level === 0);
+        if (i === 3) list("待处理告警", (x) => !x.status);
+      }
+      function sourceList(j) {
+        list("关联告警", (a) => j < 0 || a.src === j);
+      }
+      function downloadData() {
+        let csv = [
+            "时间,风险等级,告警名称,事件来源,日志源,处理状态",
+            ...data.map((x) =>
+              [
+                new Date(x.when * 1000).getFullYear() + "-" + stamp(x.when),
+                levels[x.level],
+                x.name,
+                x.ip,
+                sources[x.src],
+                st[x.status],
+              ].join(","),
+            ),
+          ].join("\r\n"),
+          a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+        a.download = "哨兵-最近" + hours + "小时-告警.csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+      refresh().then(() => {
+        new ResizeObserver(chart).observe($("graph"));
+        if (location.hash === "#detail" && records.length) detail(records[0].id);
+      });
+      setInterval(refresh, 2500);
+    </script></body
+  ></html
+>
